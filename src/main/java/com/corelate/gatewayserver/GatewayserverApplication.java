@@ -35,7 +35,17 @@ public class GatewayserverApplication {
 										.addResponseHeader("X-Response-Time", LocalDateTime.now().toString())
 										.circuitBreaker(config -> config.setName("accountsCircuitBreaker")
 												.setFallbackUri("forward:/contactSupport")))
-								.uri("lb://ACCOUNTS")).build();
+								.uri("lb://ACCOUNTS"))
+						.route(p -> p
+								.path("/corelate/orchestrator/**")
+								.filters(f -> f
+										.rewritePath("/corelate/orchestrator/(?<segment>.*)", "/${segment}")
+										.addResponseHeader("X-Response-Time", LocalDateTime.now().toString())
+										.circuitBreaker(config -> config.setName("accountsCircuitBreaker")
+												.setFallbackUri("forward:/contactSupport"))
+								)
+								.uri("lb://ORCHESTRATOR"))
+						.build();
 	}
 
 	@Bean

@@ -22,7 +22,7 @@ public class SecurityConfig {
     public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity serverHttpSecurity) {
         serverHttpSecurity.authorizeExchange(exchanges -> exchanges.pathMatchers(HttpMethod.GET).permitAll()
                 .pathMatchers("/corelate/accounts/**").hasRole("ACCOUNTS")
-//                .pathMatchers("/corelate/bpmn/**").hasRole("BPMN")
+                .pathMatchers("/corelate/orchestrator/**").hasRole("ORCHESTRATOR")
 //                .pathMatchers("/corelate/form/**").hasRole("FORM")
                 )
                 .oauth2ResourceServer(oAuth2ResourceServerSpec -> oAuth2ResourceServerSpec
