@@ -37,6 +37,13 @@ public class GatewayserverApplication {
 												.setFallbackUri("forward:/contactSupport")))
 								.uri("lb://ACCOUNTS"))
 						.route(p -> p
+							.path("/corelate/forms/**")
+							.filters( f -> f.rewritePath("/corelate/forms/(?<segment>.*)","/${segment}")
+									.addResponseHeader("X-Response-Time", LocalDateTime.now().toString())
+									.circuitBreaker(config -> config.setName("accountsCircuitBreaker")
+											.setFallbackUri("forward:/contactSupport")))
+							.uri("lb://FORMS"))
+						.route(p -> p
 								.path("/corelate/orchestrator/**")
 								.filters(f -> f
 										.rewritePath("/corelate/orchestrator/(?<segment>.*)", "/${segment}")

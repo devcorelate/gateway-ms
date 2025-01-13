@@ -20,10 +20,11 @@ public class SecurityConfig {
 
     @Bean
     public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity serverHttpSecurity) {
-        serverHttpSecurity.authorizeExchange(exchanges -> exchanges.pathMatchers(HttpMethod.GET).permitAll()
+        serverHttpSecurity.authorizeExchange(exchanges -> exchanges
+                .pathMatchers("/corelate/accounts/api/p/**").permitAll()
                 .pathMatchers("/corelate/accounts/**").hasRole("ACCOUNTS")
                 .pathMatchers("/corelate/orchestrator/**").hasRole("ORCHESTRATOR")
-//                .pathMatchers("/corelate/form/**").hasRole("FORM")
+                .pathMatchers("/corelate/forms/**").hasRole("FORM")
                 )
                 .oauth2ResourceServer(oAuth2ResourceServerSpec -> oAuth2ResourceServerSpec
                         .jwt(jwtSpec -> jwtSpec.jwtAuthenticationConverter(grantedAuthoritiesExtractor())));
