@@ -22,9 +22,18 @@ public class SecurityConfig {
     public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity serverHttpSecurity) {
         serverHttpSecurity.authorizeExchange(exchanges -> exchanges
                 .pathMatchers("/corelate/accounts/api/p/**").permitAll()
-                .pathMatchers("/corelate/accounts/**").hasRole("ACCOUNTS")
-                .pathMatchers("/corelate/orchestrator/**").hasRole("ORCHESTRATOR")
-                .pathMatchers("/corelate/forms/**").hasRole("FORM")
+                .pathMatchers("/corelate/accounts/**")
+//                                .hasRole("ACCOUNTS")
+//                                .anyExchange()
+                                .permitAll() // Remove Permit All After Demo
+                .pathMatchers("/corelate/orchestrator/**")
+//                                .hasRole("ORCHESTRATOR")
+//                                .anyExchange()
+                                .permitAll()
+                .pathMatchers("/corelate/forms/**")
+//                                .hasRole("FORM")
+//                                .anyExchange()
+                                .permitAll()
                 )
                 .oauth2ResourceServer(oAuth2ResourceServerSpec -> oAuth2ResourceServerSpec
                         .jwt(jwtSpec -> jwtSpec.jwtAuthenticationConverter(grantedAuthoritiesExtractor())));
