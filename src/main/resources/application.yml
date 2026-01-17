@@ -7,12 +7,12 @@ spring:
     gateway:
       discovery:
         locator:
-#          enabled: true
-          enabled: false
+          enabled: true
+#          enabled: false
           lowerCaseServiceId: true
       httpclient:
-        connect-timeout: 1000
-        response-timeout: 10s
+        connect-timeout: 5000
+        response-timeout: 60000
   data:
     redis:
       connect-timeout: 2s
@@ -23,7 +23,8 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          jwk-set-uri: "http://localhost:7080/realms/master/protocol/openid-connect/certs"
+#         jwk-set-uri: "https://kcloak.corelate.xyz/realms/corelate-qa/protocol/openid-connect/certs" #cloud-server
+          jwk-set-uri: "http://localhost:7080/realms/master/protocol/openid-connect/certs"  #localhost
 management:
   endpoints:
     web:
@@ -43,7 +44,7 @@ info:
   app:
     name: "gatewayserver"
     description: "Corelate Gateway Server Application"
-    version: "1.0.0"
+    version: "1.1.0"
 
 logging:
   level:

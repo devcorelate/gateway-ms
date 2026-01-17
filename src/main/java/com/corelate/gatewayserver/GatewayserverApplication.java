@@ -17,6 +17,7 @@ import reactor.core.publisher.Mono;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 
 @SpringBootApplication
 @EnableDiscoveryClient
@@ -29,30 +30,35 @@ public class GatewayserverApplication {
 	@Bean
 	public RouteLocator corelateRouteConfig(RouteLocatorBuilder routeLocatorBuilder) {
 		return routeLocatorBuilder.routes()
-						.route(p -> p
-								.path("/corelate/accounts/**")
-								.filters( f -> f.rewritePath("/corelate/accounts/(?<segment>.*)","/${segment}")
-										.addResponseHeader("X-Response-Time", LocalDateTime.now().toString())
-										.circuitBreaker(config -> config.setName("accountsCircuitBreaker")
-												.setFallbackUri("forward:/contactSupport")))
-								.uri("lb://ACCOUNTS"))
-						.route(p -> p
-							.path("/corelate/forms/**")
-							.filters( f -> f.rewritePath("/corelate/forms/(?<segment>.*)","/${segment}")
-									.addResponseHeader("X-Response-Time", LocalDateTime.now().toString())
-									.circuitBreaker(config -> config.setName("accountsCircuitBreaker")
-											.setFallbackUri("forward:/contactSupport")))
-							.uri("lb://FORMS"))
-						.route(p -> p
-								.path("/corelate/orchestrator/**")
-								.filters(f -> f
-										.rewritePath("/corelate/orchestrator/(?<segment>.*)", "/${segment}")
-										.addResponseHeader("X-Response-Time", LocalDateTime.now().toString())
-										.circuitBreaker(config -> config.setName("accountsCircuitBreaker")
-												.setFallbackUri("forward:/contactSupport"))
-								)
-								.uri("lb://ORCHESTRATOR"))
-						.build();
+				.route(p -> p
+						.path("/corelate/accounts/**")
+						.filters(f -> f.rewritePath("/corelate/accounts/(?<segment>.*)", "/${segment}")
+								.addResponseHeader("X-Response-Time", ZonedDateTime.now().toString())
+								.circuitBreaker(config -> config.setName("accountsCircuitBreaker")
+										.setFallbackUri("forward:/contactSupport")))
+						.uri("lb://ACCOUNTS"))
+				.route(p -> p
+						.path("/corelate/forms/**")
+						.filters(f -> f.rewritePath("/corelate/forms/(?<segment>.*)", "/${segment}")
+								.addResponseHeader("X-Response-Time", ZonedDateTime.now().toString())
+								.circuitBreaker(config -> config.setName("formsCircuitBreaker")
+										.setFallbackUri("forward:/contactSupport")))
+						.uri("lb://FORMS"))
+				.route(p -> p
+						.path("/corelate/application/**")
+						.filters(f -> f.rewritePath("/corelate/application/(?<segment>.*)", "/${segment}")
+								.addResponseHeader("X-Response-Time", ZonedDateTime.now().toString())
+								.circuitBreaker(config -> config.setName("applicationCircuitBreaker")
+										.setFallbackUri("forward:/contactSupport")))
+						.uri("lb://APP")) // Ensure this matches the registered service name
+				.route(p -> p
+						.path("/corelate/orchestrator/**")
+						.filters(f -> f.rewritePath("/corelate/orchestrator/(?<segment>.*)", "/${segment}")
+								.addResponseHeader("X-Response-Time", ZonedDateTime.now().toString())
+								.circuitBreaker(config -> config.setName("orchestratorCircuitBreaker")
+										.setFallbackUri("forward:/contactSupport")))
+						.uri("lb://ORCHESTRATOR"))
+				.build();
 	}
 
 	@Bean

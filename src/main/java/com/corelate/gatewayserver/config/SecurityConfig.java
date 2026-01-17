@@ -3,9 +3,7 @@ package com.corelate.gatewayserver.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -22,6 +20,7 @@ public class SecurityConfig {
     public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity serverHttpSecurity) {
         serverHttpSecurity.authorizeExchange(exchanges -> exchanges
                 .pathMatchers("/corelate/accounts/api/p/**").permitAll()
+                .pathMatchers("/corelate/application/**").permitAll()
                 .pathMatchers("/corelate/accounts/**")
 //                                .hasRole("ACCOUNTS")
 //                                .anyExchange()
@@ -32,8 +31,9 @@ public class SecurityConfig {
                                 .permitAll()
                 .pathMatchers("/corelate/forms/**")
 //                                .hasRole("FORM")
-//                                .anyExchange()
+//                                .anyExchange().authenticated()
                                 .permitAll()
+
                 )
                 .oauth2ResourceServer(oAuth2ResourceServerSpec -> oAuth2ResourceServerSpec
                         .jwt(jwtSpec -> jwtSpec.jwtAuthenticationConverter(grantedAuthoritiesExtractor())));
