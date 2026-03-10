@@ -2,7 +2,7 @@ spring:
   application:
     name: "gatewayserver"
   config:
-    import: "optional:configserver:http://localhost:8071/"
+    import: "optional:configserver:http://${CONFIG_SERVER_HOST:config-service}:${CONFIG_SERVER_PORT:8071}/"
   cloud:
     gateway:
       discovery:
@@ -16,15 +16,15 @@ spring:
   data:
     redis:
       connect-timeout: 2s
-      host: localhost
-      port: 6379
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
       timeout: 1s
   security:
     oauth2:
       resourceserver:
         jwt:
-#         jwk-set-uri: "https://kcloak.corelate.xyz/realms/corelate-qa/protocol/openid-connect/certs" #cloud-server
-          jwk-set-uri: "http://localhost:7080/realms/master/protocol/openid-connect/certs"  #localhost
+          jwk-set-uri: ${KEYCLOAK_URL:http://localhost:7080}/realms/${KEYCLOAK_REALM:master}/protocol/openid-connect/certs
 management:
   endpoints:
     web:

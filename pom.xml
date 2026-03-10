@@ -78,6 +78,11 @@
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-oauth2-jose</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>com.google.code.findbugs</groupId>
+			<artifactId>jsr305</artifactId>
+			<version>3.0.2</version>
+		</dependency>
 
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -111,14 +116,23 @@
 				<version>${jib-maven-plugin.version}</version>
 				<configuration>
 					<from>
-						<image>eclipse-temurin:21-jre</image>
+						<!-- Distroless: Minimal attack surface, no shell, production-ready -->
+						<image>gcr.io/distroless/java21-debian12</image>
 					</from>
 					<to>
-						<image>devcorelate01/${project.artifactId}:v1.1</image>
+						<image>689635266888.dkr.ecr.ap-southeast-1.amazonaws.com/bpmn/corelate_gateway_ms</image>
+						<tags>
+							<tag>latest</tag>
+							<tag>${project.version}</tag>
+						</tags>
 					</to>
+					<container>
+						<mainClass>com.corelate.gatewayserver.GatewayserverApplication</mainClass>
+					</container>
 				</configuration>
 			</plugin>
 		</plugins>
 	</build>
 
 </project>
+
