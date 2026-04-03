@@ -65,3 +65,19 @@ jobs:
           echo "  - ${{ steps.meta.outputs.sha_short }} (short commit SHA)"
           echo "  - ${{ steps.meta.outputs.branch }}-${{ steps.meta.outputs.timestamp }} (branch + timestamp)"
           echo "  - ${{ steps.meta.outputs.version }}-${{ steps.meta.outputs.build_number }}-${{ steps.meta.outputs.sha_short }} (version + build + SHA)"
+
+      - name: Update K8s Manifest
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.MANIFEST_REPO_TOKEN }}
+        run: |
+          git clone https://x-access-token:${GH_TOKEN}@github.com/CORELATESYSCORP/bpmn-k8s-manifests.git /tmp/manifests
+          cd /tmp/manifests
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B deploy/gateway-ms
+          sed -i "s|image:.*bpmn/corelate_gateway_ms:.*|image: 689635266888.dkr.ecr.ap-southeast-1.amazonaws.com/bpmn/corelate_gateway_ms:${{ github.sha }}|" base/services/gateway-ms/deployment.yaml
+          git add base/services/gateway-ms/deployment.yaml
+          git commit -m "deploy(gateway-ms): ${{ github.sha }}"
+          git push -f origin deploy/gateway-ms
+          gh pr create --repo CORELATESYSCORP/bpmn-k8s-manifests --base main --head deploy/gateway-ms --title "deploy(gateway-ms): ${{ github.sha }}" --body "Automated image update for gateway-ms" || true

@@ -13,6 +13,13 @@ spring:
       httpclient:
         connect-timeout: 5000
         response-timeout: 60000
+      routes:
+        - id: flowbite-ui
+          uri: http://flowbite-ui.bpmn.svc.cluster.local:3005
+          predicates:
+            - Path=/**
+          metadata:
+            order: 999
   data:
     redis:
       connect-timeout: 2s
