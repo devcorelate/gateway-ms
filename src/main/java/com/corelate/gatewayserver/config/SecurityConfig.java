@@ -19,6 +19,7 @@ public class SecurityConfig {
     @Bean
     public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity serverHttpSecurity) {
         serverHttpSecurity.authorizeExchange(exchanges -> exchanges
+                .pathMatchers("/actuator/**").permitAll()
                 .pathMatchers("/corelate/accounts/api/p/**").permitAll()
                 .pathMatchers("/corelate/application/**").permitAll()
                 .pathMatchers("/corelate/accounts/**")
