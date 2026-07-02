@@ -1,0 +1,17 @@
+name: Notify DAR Staging Build
+
+on:
+  push:
+    branches: [staging]
+
+jobs:
+  trigger-dar-staging:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger DAR staging Java service build
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.GH_PAT }}
+          repository: CORELATESYSCORP/pldt-dar-staging
+          event-type: build-java-service
+          client-payload: '{"service": "gateway-ms", "sha": "${{ github.sha }}", "ref": "${{ github.ref }}", "repo": "${{ github.repository }}"}'
