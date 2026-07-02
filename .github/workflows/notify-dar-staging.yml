@@ -9,9 +9,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger DAR staging Java service build
-        uses: peter-evans/repository-dispatch@v3
-        with:
-          token: ${{ secrets.GH_PAT }}
-          repository: CORELATESYSCORP/pldt-dar-staging
-          event-type: build-java-service
-          client-payload: '{"service": "gateway-ms", "sha": "${{ github.sha }}", "ref": "${{ github.ref }}", "repo": "${{ github.repository }}"}'
+        run: |
+          curl -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${{ secrets.MANIFEST_REPO_TOKEN }}" \
+            https://api.github.com/repos/CORELATESYSCORP/pldt-dar-staging/dispatches \
+            -d '{"event_type":"build-java-service","client_payload":{"service":"gateway-ms","sha":"${{ github.sha }}","ref":"${{ github.ref }}","repo":"${{ github.repository }}"}}'
