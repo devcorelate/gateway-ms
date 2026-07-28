@@ -28,7 +28,11 @@ public class GatewayserverApplication {
 	}
 
 	@Bean
-	public RouteLocator corelateRouteConfig(RouteLocatorBuilder routeLocatorBuilder) {
+	public RouteLocator corelateRouteConfig(RouteLocatorBuilder routeLocatorBuilder,
+			@org.springframework.beans.factory.annotation.Value("${ACCOUNTS_SERVICE_URI:lb://ACCOUNTS}") String accountsUri,
+			@org.springframework.beans.factory.annotation.Value("${FORMS_SERVICE_URI:lb://FORMS}") String formsUri,
+			@org.springframework.beans.factory.annotation.Value("${APP_SERVICE_URI:lb://APP}") String appUri,
+			@org.springframework.beans.factory.annotation.Value("${ORCHESTRATOR_SERVICE_URI:lb://ORCHESTRATOR}") String orchestratorUri) {
 		return routeLocatorBuilder.routes()
 				.route(p -> p
 						.path("/corelate/accounts/**")
@@ -36,28 +40,28 @@ public class GatewayserverApplication {
 								.addResponseHeader("X-Response-Time", ZonedDateTime.now().toString())
 								.circuitBreaker(config -> config.setName("accountsCircuitBreaker")
 										.setFallbackUri("forward:/contactSupport")))
-						.uri("${ACCOUNTS_SERVICE_URI:lb://ACCOUNTS}"))
+						.uri(accountsUri))
 				.route(p -> p
 						.path("/corelate/forms/**")
 						.filters(f -> f.rewritePath("/corelate/forms/(?<segment>.*)", "/${segment}")
 								.addResponseHeader("X-Response-Time", ZonedDateTime.now().toString())
 								.circuitBreaker(config -> config.setName("formsCircuitBreaker")
 										.setFallbackUri("forward:/contactSupport")))
-						.uri("${FORMS_SERVICE_URI:lb://FORMS}"))
+						.uri(formsUri))
 				.route(p -> p
 						.path("/corelate/application/**")
 						.filters(f -> f.rewritePath("/corelate/application/(?<segment>.*)", "/${segment}")
 								.addResponseHeader("X-Response-Time", ZonedDateTime.now().toString())
 								.circuitBreaker(config -> config.setName("applicationCircuitBreaker")
 										.setFallbackUri("forward:/contactSupport")))
-						.uri("${APP_SERVICE_URI:lb://APP}"))
+						.uri(appUri))
 				.route(p -> p
 						.path("/corelate/orchestrator/**")
 						.filters(f -> f.rewritePath("/corelate/orchestrator/(?<segment>.*)", "/${segment}")
 								.addResponseHeader("X-Response-Time", ZonedDateTime.now().toString())
 								.circuitBreaker(config -> config.setName("orchestratorCircuitBreaker")
 										.setFallbackUri("forward:/contactSupport")))
-						.uri("${ORCHESTRATOR_SERVICE_URI:lb://ORCHESTRATOR}"))
+						.uri(orchestratorUri))
 				.build();
 	}
 
